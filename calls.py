@@ -61,6 +61,15 @@ def norm_phone(p: str) -> str:
     return "+" + d if len(d) == 12 and d.startswith("998") else ""
 
 
+def ready_problem() -> str:
+    """Why real calls cannot start yet ('' if everything is configured)."""
+    miss = [k for k, v in (("ELEVENLABS_API_KEY", KEY), ("ELEVENLABS_VOICE_ID", VOICE), ("ELEVENLABS_PHONE_NUMBER_ID", PHONE_ID)) if not v]
+    if not miss:
+        return ""
+    return ("Qo'ng'iroq uchun sozlanmagan: " + ", ".join(miss) + ".\nRailway → MEZON-AGENT-BOT → Variables'ga qo'shing. "
+            "Telefon raqam: Twilio raqamini ElevenLabs → Phone Numbers'ga import qilib, ID sini yozing.")
+
+
 def fmt(n) -> str:
     return f"{int(round(n)):,}".replace(",", " ")
 
@@ -222,6 +231,8 @@ async def _watch(conv: str, name: str, phone: str, debt: float):
 
 
 async def call_many(items: list[dict]) -> str:
+    if ready_problem():
+        return ready_problem()
     sem = asyncio.Semaphore(MAX_PARALLEL)
     res = {"ok": 0, "xato": []}
 

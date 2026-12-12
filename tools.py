@@ -153,6 +153,8 @@ async def qongiroq_qil(args):
       {"min_summa": float, "limit": int, "store_id": str})
 async def qarzdorlarga_qongiroq(args):
     try:
+        if calls.ready_problem():
+            return _err(calls.ready_problem())
         rows = await calls.debtors(args.get("min_summa") or 1, args.get("limit") or 20, "", args.get("store_id") or "")
         rows = [r for r in rows if r["tel_normal"]]
         if not rows:

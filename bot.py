@@ -310,6 +310,9 @@ async def on_callall_confirm(c: CallbackQuery):
     if c.data == "callall_no":
         await c.message.edit_text("Bekor qilindi.")
         return
+    if calls.ready_problem():
+        await c.message.edit_text("⚠️ " + calls.ready_problem())
+        return
     rows = [r for r in await calls.debtors(AUTO_CALL_MIN, AUTO_CALL_LIMIT) if r["tel_normal"]]
     await c.message.edit_text(f"📞 {len(rows)} ta qo'ng'iroq navbatga qo'yildi. Natijalar hisobot guruhiga keladi.")
 
