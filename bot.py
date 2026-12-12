@@ -18,6 +18,7 @@ from claude_agent_sdk import (AssistantMessage, ClaudeAgentOptions, ClaudeSDKCli
                               PermissionResultDeny, ResultMessage, TextBlock, ToolUseBlock)
 
 import calls
+import sms
 import tools
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -59,6 +60,8 @@ Mezon reklama videosi so'ralsa:
 
 Qarzdorlar va qo'ng'iroqlar:
 - Qarz ma'lumoti Mezon bazasidan: mcp__mezon__qarzdorlar (faqat o'qish). Bazaga hech qachon yozma.
+- SMS eslatma: mcp__mezon__qarzdorlarga_sms (tasdiqlangan shablon) yoki sms_yubor. Eskiz faqat kabinetda tasdiqlangan
+  shablonga mos matnni yuboradi — o'zingdan yangi matn to'qima, sms_yubor uchun ham shablon matnidan foydalan.
 - mcp__mezon__qongiroq_qil / qarzdorlarga_qongiroq REAL odamlarga, pulli qo'ng'iroq qiladi — faqat egang aniq so'raganda,
   oldin kimga, nechta va jami qancha ekanini aytib ber. Natijalar hisobot guruhiga avtomatik keladi.
 """
@@ -107,6 +110,10 @@ class Agent:
         self.pending[key] = fut
         if name == "mcp__mezon__qongiroq_qil":
             detail = f"📞 {inp.get('ism')} {inp.get('telefon')} — qarz {calls.fmt(inp.get('qarz') or 0)} so'm"
+        elif name == "mcp__mezon__qarzdorlarga_sms":
+            detail = f"✉️ {inp.get('limit') or 50} tagacha qarzdorga SMS, qarzi {calls.fmt(inp.get('min_summa') or 1)} so'mdan katta"
+        elif name == "mcp__mezon__sms_yubor":
+            detail = f"✉️ {inp.get('telefon')}: {inp.get('matn')}"
         elif name == "mcp__mezon__qarzdorlarga_qongiroq":
             detail = f"📞 {inp.get('limit') or 20} tagacha qarzdorga, qarzi {calls.fmt(inp.get('min_summa') or 1)} so'mdan katta"
         else:
@@ -286,9 +293,44 @@ async def cmd_qarz(m: Message):
              + (f"\n⚠️ {no_phone} tasining telefoni yo'q/noto'g'ri" if no_phone else ""), ""]
     for i, r in enumerate(rows[:20], 1):
         lines.append(f"{i}. {html.escape(r['ism'])} — {calls.fmt(r['qarz'])} so'm  {r['telefon'] or '—'}")
-    kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
-        text=f"📞 Eng kattalariga qo'ng'iroq ({min(AUTO_CALL_LIMIT, len(rows) - no_phone)} ta)", callback_data="callall")]])
+    with_phone = len(rows) - no_phone
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=f"✉️ Hammasiga SMS ({with_phone} ta)", callback_data="smsall")],
+        [InlineKeyboardButton(text=f"📞 Eng kattalariga qo'ng'iroq ({min(AUTO_CALL_LIMIT, with_phone)} ta)", callback_data="callall")]])
     await m.answer("\n".join(lines), parse_mode="HTML", reply_markup=kb)
+
+
+@router.callback_query(F.data == "smsall")
+async def on_smsall(c: CallbackQuery):
+    if c.from_user.id != OWNER_ID:
+        return
+    await c.answer()
+    if sms.ready_problem():
+        await c.message.answer("⚠️ " + sms.ready_problem())
+        return
+    rows = [r for r in await calls.debtors(1, 5000) if r["tel_normal"]]
+    sample = sms.render(rows[0]) if rows else ""
+    kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=f"✅ Ha, {len(rows)} taga yubor", callback_data="smsall_yes"),
+                                                InlineKeyboardButton(text="❌ Yo'q", callback_data="callall_no")]])
+    await c.message.answer(f"{len(rows)} ta qarzdorga SMS ketadi. Namuna:\n\n<i>{html.escape(sample)}</i>\n\nYuboraymi?",
+                           parse_mode="HTML", reply_markup=kb)
+
+
+@router.callback_query(F.data == "smsall_yes")
+async def on_smsall_yes(c: CallbackQuery):
+    if c.from_user.id != OWNER_ID:
+        return
+    await c.answer()
+    rows = [r for r in await calls.debtors(1, 5000) if r["tel_normal"]]
+    await c.message.edit_text(f"✉️ {len(rows)} ta SMS yuborilmoqda...")
+
+    async def bg():
+        try:
+            rep = await sms.send_many(rows)
+        except Exception as e:
+            rep = f"⚠️ SMS xato: {e}"
+        await calls.report_hook(html.escape(rep), None)
+    asyncio.create_task(bg())
 
 
 @router.callback_query(F.data == "callall")

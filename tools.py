@@ -171,9 +171,40 @@ async def qarzdorlarga_qongiroq(args):
         return _err(str(e))
 
 
+import sms
+
+
+@tool("sms_yubor", "BITTA raqamga SMS (Eskiz.uz). Real odamga ketadi — faqat egasi so'raganda.",
+      {"telefon": str, "matn": str})
+async def sms_yubor(args):
+    try:
+        return _ok(f"SMS yuborildi: {await sms.send(args['telefon'], args['matn'])}")
+    except Exception as e:
+        return _err(str(e))
+
+
+@tool("qarzdorlarga_sms",
+      "Qarzdorlarga tasdiqlangan shablon bo'yicha qarz eslatma SMS (bugun yuborilganlarni o'tkazib yuboradi). "
+      "min_summa dan katta qarzlilar, limit tagacha. Faqat egasi aniq so'raganda.",
+      {"min_summa": float, "limit": int, "store_id": str})
+async def qarzdorlarga_sms(args):
+    try:
+        if sms.ready_problem():
+            return _err(sms.ready_problem())
+        rows = await calls.debtors(args.get("min_summa") or 1, args.get("limit") or 50, "", args.get("store_id") or "")
+        rows = [r for r in rows if r["tel_normal"]]
+        rep = await sms.send_many(rows)
+        if calls.report_hook:
+            await calls.report_hook(rep, None)
+        return _ok(rep)
+    except Exception as e:
+        return _err(str(e))
+
+
 server = create_sdk_mcp_server("mezon", tools=[ovoz_yarat, reklama_video, telegramga_yubor, dokonlar, qarzdorlar,
-                                                qongiroq_qil, qarzdorlarga_qongiroq])
+                                                qongiroq_qil, qarzdorlarga_qongiroq, sms_yubor, qarzdorlarga_sms])
 # own read-only / content tools run without asking; real phone calls always ask the owner first
 SAFE_TOOLS = {"mcp__mezon__ovoz_yarat", "mcp__mezon__reklama_video", "mcp__mezon__telegramga_yubor",
               "mcp__mezon__dokonlar", "mcp__mezon__qarzdorlar"}
-CALL_TOOLS = {"mcp__mezon__qongiroq_qil", "mcp__mezon__qarzdorlarga_qongiroq"}
+CALL_TOOLS = {"mcp__mezon__qongiroq_qil", "mcp__mezon__qarzdorlarga_qongiroq", "mcp__mezon__sms_yubor",
+              "mcp__mezon__qarzdorlarga_sms"}
