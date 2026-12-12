@@ -1,0 +1,35 @@
+{
+  "lang": "uz",
+  "durations": [4, 4.5, 3, 6, 7, 3, 6.5],
+  "currency": "so'm",
+  "s1": ["Do'koningizni", "hali ham", "DAFTARDA", "boshqaryapsizmi?"],
+  "notebook": ["Anvar aka — 250 000", "Baraka market — 1 200 000 ?", "un 10 qop — 5 ta qoldi??", "Nodira — to'ladimi?", "kecha savdo — ???", "Oila do'koni — 870 000", "shakar — tugadimi?"],
+  "s2": ["Tovar qancha qoldi?", "Kim qancha qarz?", "Bugungi foyda qancha?", "Kassa to'g'rimi?", "Hammasi chalkash? 😩"],
+  "s3": "Biznes boshqaruv platformasi",
+  "s4": ["Barcha turdagi", "do'konlar uchun", "Yagona platformada"],
+  "shops": ["Oziq-ovqat", "Kiyim-kechak", "Telefon aksessuar", "Qurilish mollari", "Dorixona", "Kosmetika", "Xo'jalik mollari", "Avto ehtiyot qism", "Ulgurji savdo"],
+  "s5": {
+    "title": "Mezon imkoniyatlari", "today": "Bugun", "kpi": "Bugungi savdo", "growth": "▲ +18% kechagidan",
+    "weekly": "Haftalik sotuv", "debts": "Qarzdorlar",
+    "names": ["Baraka market", "Nur savdo", "Oila do'koni", "Anvar aka"],
+    "status": ["To'landi", "Kutilmoqda", "Muddati o'tdi"],
+    "chips": ["Sotuv", "Ombor", "Qarz daftari", "Hisobotlar"],
+    "cap": ["Barchasi bitta ekranda", "real vaqtda ⚡"]
+  },
+  "s6": ["⏱ Vaqtni tejang", "📈 Foydani oshiring", "+ foyda"],
+  "s7": {
+    "tagline": "Biznesingiz — nazorat ostida",
+    "phoneLabel": "Qo'ng'iroq qiling", "phone": "+998 91 910 26 22",
+    "tgLabel": "Telegram orqali yozing", "telegram": "@oybek_coders",
+    "button": "Hoziroq bog'laning! 👉", "site": "mezon.mexriddin.online"
+  },
+  "voiceover": [
+    "Do'koningizni hali ham daftar bilan boshqaryapsizmi?",
+    "Tovar qancha qoldi, kim qancha qarz, bugun qancha foyda — hammasi chalkash?",
+    "Unda sizga MEZON kerak!",
+    "Oziq-ovqatdan qurilish mollarigacha — barcha turdagi do'konlar uchun yagona platforma.",
+    "Sotuv, ombor, qarzlar va hisobotlar — barchasi bitta ekranda, real vaqtda.",
+    "Vaqtni tejang, foydani oshiring!",
+    "MEZON — biznesingiz nazorat ostida. Hoziroq bog'laning!"
+  ]
+}
